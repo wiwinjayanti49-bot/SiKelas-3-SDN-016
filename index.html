@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <title>SiKelas 3 — SD Negeri 016 Sangatta Utara</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          backdropBlur: { xs: '2px' }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 right-4 z-[120] flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <!-- LOGIN VIEW -->
+  <section id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-950 relative overflow-hidden">
+    <div class="absolute -top-24 -left-24 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="relative z-10 w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-white/20 dark:border-slate-800 p-6 sm:p-8 animate-fade-in">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-700 text-white flex items-center justify-center shadow-lg shadow-blue-700/30 mb-3">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">SiKelas 3</h1>
+        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">SD Negeri 016 Sangatta Utara • Portal Guru &amp; Admin</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl mb-5">
+        <button id="tabQuickBtn" type="button" onclick="switchLoginTab('quick')" class="py-2 rounded-lg text-xs font-extrabold transition bg-white dark:bg-slate-700 text-blue-700 dark:text-white shadow-sm">
+          Masuk Cepat
+        </button>
+        <button id="tabManualBtn" type="button" onclick="switchLoginTab('manual')" class="py-2 rounded-lg text-xs font-extrabold transition text-slate-500 dark:text-slate-400 hover:text-slate-800">
+          Username &amp; Sandi
+        </button>
+      </div>
+
+      <div id="loginErrorBox" class="hidden mb-4 p-3 rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-xs font-semibold"></div>
+
+      <div id="quickLoginPanel" class="space-y-3">
+        <p class="text-xs text-slate-500 dark:text-slate-400">Pilih profil guru atau administrator untuk langsung masuk:</p>
+        <div id="quickAccountsList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+      </div>
+
+      <form id="manualLoginPanel" class="hidden space-y-4" onsubmit="handleManualLogin(event)">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Username</label>
+          <input id="loginUsername" type="text" required placeholder="cth: admin atau guru3a" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kata Sandi</label>
+          <input id="loginPassword" type="password" required placeholder="Masukkan kata sandi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          <p class="text-[11px] text-slate-400 mt-1">Default demo: <code class="font-bold">admin / admin123</code> atau <code class="font-bold">guru3a / guru123</code></p>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+          <input id="loginRemember" type="checkbox" checked class="rounded border-slate-300 text-blue-700 focus:ring-blue-600" />
+          <span>Tetap masuk di perangkat ini</span>
+        </label>
+        <button type="submit" class="w-full py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-extrabold shadow-md shadow-blue-700/25 transition">
+          Masuk ke SiKelas 3
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- APP SHELL -->
+  <div id="appShell" class="hidden min-h-screen flex">
+
+    <!-- SIDEBAR DESKTOP -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-30">
+      <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+        <button type="button" onclick="goHome()" title="Kembali ke Beranda / Home" class="flex items-center gap-3 min-w-0 text-left group">
+          <div class="w-10 h-10 rounded-xl bg-blue-700 group-hover:bg-blue-800 text-white flex items-center justify-center shadow-md shadow-blue-700/20 shrink-0 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white group-hover:text-blue-700 leading-tight truncate transition">SiKelas 3</h2>
+            <p class="text-[11px] font-medium text-slate-500 truncate">SDN 016 Sangatta Utara</p>
+          </div>
+        </button>
+        <button type="button" onclick="goHome()" title="Beranda / Home" class="p-2 rounded-xl bg-blue-50 dark:bg-blue-950 hover:bg-blue-100 text-blue-700 dark:text-blue-300 transition shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
+        </button>
+      </div>
+
+      <nav id="desktopNav" class="flex-1 p-3 space-y-1 overflow-y-auto"></nav>
+
+      <div class="p-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="openShareAppModal()" class="py-2 px-2.5 rounded-xl text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 border border-emerald-200 dark:border-emerald-800 transition">
+            Bagikan
+          </button>
+          <button type="button" onclick="openModal('backupSyncModal')" class="py-2 px-2.5 rounded-xl text-[11px] font-extrabold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 border border-blue-200 dark:border-blue-800 transition">
+            Backup
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700">
+          <div id="sidebarAvatar" class="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-200 font-bold text-sm flex items-center justify-center shrink-0">A</div>
+          <div class="min-w-0 flex-1">
+            <p id="sidebarUserName" class="text-xs font-bold text-slate-800 dark:text-white truncate">Admin</p>
+            <p id="sidebarUserRole" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Administrator</p>
+          </div>
+        </div>
+
+        <button type="button" id="sidebarLogoutBtn" onclick="handleLogout()" class="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold text-white bg-red-600 hover:bg-red-700 active:scale-[0.99] transition flex items-center justify-center gap-2 shadow-sm shadow-red-600/20">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>
+          <span>Log Out (Keluar)</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <div class="flex-1 lg:pl-64 flex flex-col min-h-screen pb-24 lg:pb-8">
+
+      <!-- TOP HEADER -->
+      <header class="sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div id="pwaInstallBanner" class="hidden bg-gradient-to-r from-blue-700 to-indigo-700 text-white px-4 py-2 text-xs flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-900 font-extrabold text-[10px] shrink-0">PWA</span>
+            <p class="truncate font-medium">Pasang <strong>SiKelas 3</strong> di layar utama agar akses lebih cepat!</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="pwaInstallBtn" class="px-3 py-1 rounded-lg bg-white text-blue-700 font-bold hover:bg-blue-50 transition">Install</button>
+            <button type="button" onclick="document.getElementById('pwaInstallBanner').classList.add('hidden')" class="p-1 text-blue-200 hover:text-white">✕</button>
+          </div>
+        </div>
+
+        <div class="px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <button type="button" onclick="openMobileDrawer()" title="Buka Menu Navigasi" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 transition shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+            </button>
+
+            <button type="button" id="headerBackBtn" onclick="goBack()" title="Kembali ke halaman sebelumnya" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1 text-xs font-extrabold shrink-0 disabled:opacity-40 disabled:cursor-not-allowed">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+              <span class="hidden sm:inline">Kembali</span>
+            </button>
+
+            <button type="button" id="headerHomeBtn" onclick="goHome()" title="Kembali ke Beranda (Home)" class="px-2.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-950 hover:bg-blue-100 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 transition flex items-center gap-1 text-xs font-extrabold shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
+              <span class="hidden md:inline">Home</span>
+            </button>
+
+            <div class="min-w-0 ml-1">
+              <h1 id="pageTitle" class="text-sm sm:text-lg font-extrabold text-slate-900 dark:text-white truncate leading-tight">Beranda</h1>
+              <div id="breadcrumbBar" class="text-[11px] text-slate-500 dark:text-slate-400 truncate flex items-center gap-1"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button type="button" onclick="openCommandPalette()" title="Cari Cepat (Ctrl+K)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5 text-xs font-bold">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+              <span class="hidden xl:inline">Cari</span>
+              <kbd class="hidden xl:inline px-1.5 py-0.5 text-[10px] rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">Ctrl+K</kbd>
+            </button>
+
+            <button type="button" onclick="toggleDarkMode()" id="darkModeBtn" title="Ganti Tema Terang/Gelap" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-amber-300 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
+            </button>
+
+            <span id="connectionBadge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span>Online</span>
+            </span>
+
+            <button type="button" id="headerLogoutBtn" onclick="handleLogout()" title="Log Out / Keluar" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-red-50 dark:bg-red-950/60 hover:bg-red-600 text-red-600 dark:text-red-300 hover:text-white border border-red-200 dark:border-red-800 hover:border-red-600 transition flex items-center gap-1.5 text-xs font-extrabold">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>
+              <span>Log Out</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="classSwitchBar" class="px-4 sm:px-6 pb-2.5 flex items-center gap-2 overflow-x-auto border-t border-slate-100 dark:border-slate-800 pt-2"></div>
+      </header>
+
+      <main id="mainContent" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6 animate-fade-in"></main>
+    </div>
+
+    <!-- BOTTOM NAV MOBILE -->
+    <nav id="mobileBottomNavBar" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5">
+      <div id="mobileBottomNav" class="flex items-center justify-around"></div>
+    </nav>
+  </div>
+
+  <!-- DRAWER NAVIGASI MOBILE -->
+  <div id="mobileDrawer" class="fixed inset-0 z-[89] hidden lg:hidden">
+    <div onclick="closeMobileDrawer()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"></div>
+    <div class="relative z-10 w-72 max-w-[82vw] h-full bg-white dark:bg-slate-900 shadow-2xl flex flex-col justify-between p-4 animate-slide-left">
+      <div class="overflow-y-auto space-y-3">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-blue-700 text-white flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814"/></svg>
+            </div>
+            <div class="min-w-0">
+              <h2 class="text-sm font-extrabold text-slate-900 dark:text-white truncate">SiKelas 3</h2>
+              <p class="text-[10px] text-slate-500 truncate">SDN 016 Sangatta Utara</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeMobileDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="closeMobileDrawer(); goBack();" class="py-2 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-extrabold flex items-center justify-center gap-1">
+            ← Kembali
+          </button>
+          <button type="button" onclick="closeMobileDrawer(); goHome();" class="py-2 px-2.5 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-xs font-extrabold flex items-center justify-center gap-1">
+            ⌂ Beranda
+          </button>
+        </div>
+
+        <div id="mobileDrawerNav" class="space-y-1"></div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="closeMobileDrawer(); openShareAppModal();" class="py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold">Bagikan</button>
+          <button type="button" onclick="closeMobileDrawer(); openModal('backupSyncModal');" class="py-2 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-bold">Backup</button>
+        </div>
+        <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
+          <div id="drawerAvatar" class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-extrabold text-xs flex items-center justify-center shrink-0">G</div>
+          <div class="min-w-0 flex-1">
+            <p id="drawerUserName" class="text-xs font-bold text-slate-800 dark:text-white truncate">Guru Kelas 3</p>
+            <p id="drawerUserRole" class="text-[10px] text-slate-500 truncate">Sesi Aktif</p>
+          </div>
+        </div>
+        <button type="button" id="drawerLogoutBtn" onclick="closeMobileDrawer(); handleLogout();" class="w-full py-2.5 px-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-sm">
+          <span>Log Out (Keluar)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMMAND PALETTE (CTRL+K) -->
+  <div id="commandPaletteModal" class="fixed inset-0 z-[105] hidden items-start justify-center pt-16 sm:pt-24 bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 max-w-lg w-full overflow-hidden animate-fade-in">
+      <div class="flex items-center gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-800">
+        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+        <input id="commandInput" type="text" oninput="renderCommandResults(this.value)" placeholder="Cari murid, menu halaman, atau aksi cepat..." class="w-full bg-transparent text-sm focus:outline-none text-slate-900 dark:text-white" />
+        <button type="button" onclick="closeModal('commandPaletteModal')" class="text-xs font-bold text-slate-400 hover:text-slate-600 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">ESC</button>
+      </div>
+      <div id="commandResults" class="max-h-80 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI -->
+  <div id="confirmModal" class="fixed inset-0 z-[110] hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 animate-fade-in">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-950 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+        </div>
+        <div>
+          <h3 id="confirmTitle" class="text-base font-bold text-slate-900 dark:text-white">Konfirmasi</h3>
+          <p id="confirmSubtitle" class="text-[11px] text-slate-500 hidden"></p>
+        </div>
+      </div>
+      <p id="confirmMessage" class="text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 transition">Batal</button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 transition shadow-sm">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL FORM DINAMIS -->
+  <div id="dynamicModal" class="fixed inset-0 z-[95] hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div id="dynamicModalCard" class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+        <h3 id="dynamicModalTitle" class="text-base font-extrabold text-slate-900 dark:text-white truncate">Modal</h3>
+        <button type="button" onclick="closeModal('dynamicModal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <div id="dynamicModalBody" class="p-5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL BACKUP & RESTORE -->
+  <div id="backupSyncModal" class="fixed inset-0 z-[96] hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 space-y-4 animate-fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Cadangkan &amp; Pulihkan Data</h3>
+        <button type="button" onclick="closeModal('backupSyncModal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Data tersimpan aman di browser perangkat ini. Ekspor file JSON secara berkala untuk memindahkan data ke perangkat lain atau sebagai arsip sekolah.</p>
+      <div class="space-y-2.5">
+        <button type="button" onclick="exportBackupJSON()" class="w-full py-2.5 px-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold transition">
+          Unduh File Backup (.JSON)
+        </button>
+        <label class="block w-full py-2.5 px-4 rounded-xl bg-emerald-50 dark:bg-emerald-950 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-extrabold text-center cursor-pointer transition">
+          Pulihkan dari File Backup (.JSON)
+          <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+        </label>
+        <button type="button" onclick="confirmResetDemo()" class="w-full py-2.5 px-4 rounded-xl bg-red-50 dark:bg-red-950/60 hover:bg-red-100 text-red-600 dark:text-red-300 border border-red-200 dark:border-red-800 text-xs font-extrabold transition">
+          Reset ke Data Awal Demo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL BAGIKAN APLIKASI -->
+  <div id="shareAppModal" class="fixed inset-0 z-[96] hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 space-y-4 animate-fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Bagikan Link SiKelas 3</h3>
+        <button type="button" onclick="closeModal('shareAppModal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Bagikan tautan Vercel aktif ini ke grup WhatsApp guru SD Negeri 016 Sangatta Utara:</p>
+      <div class="flex gap-2">
+        <input id="shareLinkInput" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
+        <button type="button" onclick="copyShareLink()" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold">Salin</button>
+      </div>
+      <button type="button" onclick="shareViaWhatsApp()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
+        Kirim Undangan via WhatsApp
+      </button>
+    </div>
+  </div>
+
+  <script src="/js/store.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
